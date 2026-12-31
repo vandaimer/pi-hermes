@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="268" viewBox="0 0 1280 268" role="img" aria-labelledby="title">
+<title id="title">Pi Roam handles chat, pi-hermes connects over ACP, and Hermes Agent runs the selected profile.</title>
+<rect width="1280" height="268" rx="24" fill="#101328"/>
+<g fill="#191e38" stroke="#3f496d" stroke-width="2"><rect x="35" y="34" width="352" height="200" rx="20"/><rect x="464" y="34" width="352" height="200" rx="20" stroke="#7c68bf"/><rect x="893" y="34" width="352" height="200" rx="20"/></g>
+<path d="M387 134h77m-66-9-10 9 10 9m55-18 10 9-10 9M816 134h77m-66-9-10 9 10 9m55-18 10 9-10 9" fill="none" stroke="#79d8ca" stroke-width="3"/>
+<g font-family="Liberation Sans,Arial,sans-serif" text-anchor="middle">
+<g fill="#7ee7d5" font-size="18" font-weight="bold" letter-spacing="3"><text x="211" y="84">CHAT</text><text x="640" y="84" fill="#c2b1ff">ACP ADAPTER</text><text x="1069" y="84">EXECUTION</text></g>
+<g fill="#fff" font-size="36" font-weight="bold"><text x="211" y="143">Pi Roam</text><text x="640" y="143">pi-hermes</text><text x="1069" y="143">Hermes Agent</text></g>
+<g fill="#ccd1ea" font-size="22"><text x="211" y="188">Picker and conversations</text><text x="640" y="188">Messages and approvals</text><text x="1069" y="188">Model, tools and memory</text></g>
+</g></svg>
