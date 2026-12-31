@@ -41,7 +41,7 @@ For a first project task, try: *“Read the README in this folder and explain ho
 | Text conversations | Streaming responses, slash commands and best-effort cancellation. |
 | Continuity | Separate Hermes session per conversation, profile, host and directory. Attempts to reconnect after inactivity. |
 | Permissions | One-time approvals and denials in chat. Tool titles appear as text. |
-| SSH (experimental) | Remote profiles and working directories. Simulated transport tests only; no live VPS validation. |
+| SSH (experimental) | Remote profiles and working directories. Tested with simulated SSH and local OpenSSH, not a live VPS. |
 | Images and files | **Not supported.** Send plain text only. |
 | Native Pi tools and billing | Not passed through. Pi's cost counter does not include Hermes charges. |
 
@@ -58,7 +58,9 @@ For a first project task, try: *“Read the README in this folder and explain ho
 
 ## SSH setup
 
-> **Experimental.** Start locally if possible. Our tests simulate remote discovery, an offline host, ACP prompts and reconnection. They do not verify a real SSH login, remote shell or VPS configuration.
+**Development branch (not included in v0.2.0):** Administrators can open **Hermes connections** in Global settings. Use **Test local** to check this device. For remote access, configure OpenSSH as described below, then enter an alias or `user@host` and an optional absolute folder. Leave it blank to use the remote home. Choose **Test connection**, review the detected profiles and folder, then **Add host**. The check runs `acp --check` for `default` or the first available profile. Use **Edit** or **Remove** to manage saved hosts. No manual JSON editing is needed.
+
+> **Experimental.** Start locally if possible. Automated tests simulate remote discovery, an offline host, ACP prompts and reconnection. A separate local OpenSSH test used temporary keys and a private process channel. They do not verify a real SSH login, remote shell or VPS configuration.
 
 You need OpenSSH on the Pi server and Hermes on the destination. Use a dedicated, least-privileged remote account. The examples below use `hermes-lab` as the alias and `/srv/project` as the **remote** directory.
 
@@ -93,7 +95,7 @@ ssh -T -oBatchMode=yes -oStrictHostKeyChecking=yes hermes-lab \
 
 Both should succeed without a password prompt. Avoid remote shell startup scripts that print banners to standard output: ACP expects JSON lines.
 
-### 3. Register the destination
+### 3. Register the destination manually (v0.2.0 or advanced setup)
 
 On the **Pi server**, create `~/.local/share/pi-hermes/hosts.json` or merge the alias into the existing JSON object:
 

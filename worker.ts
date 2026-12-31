@@ -4,11 +4,12 @@ import {
   SessionSettings,
 } from "@earendil-works/pi-roam/v1/worker/harness";
 import { ModelProviderCode } from "@earendil-works/pi-roam/v1/worker/providers";
-import { Hermes } from "./contract.ts";
+import { Hermes, Connections } from "./contract.ts";
 import { hermes } from "./plugin.ts";
 import { createProvider } from "./provider.ts";
 export default defineFacet((host, self) => {
   thingHarness(self, Hermes);
+  thingHarness(self, Connections);
   contribute(host, hermes.id("worker"), (o) => {
     const settings = o.registry(SessionSettings);
     const runtime = createProvider(() => {

@@ -20,7 +20,7 @@ export function parse(text: string, host: string, cwd: string): Target[] {
   }
   return targets;
 }
-export async function targets() {
+export async function readHosts() {
   const path = homedir() + "/.local/share/pi-hermes/hosts.json";
   const config: unknown = JSON.parse(
     await readFile(path, "utf8").catch((e) => {
@@ -30,7 +30,10 @@ export async function targets() {
   );
   if (!config || typeof config !== "object" || Array.isArray(config))
     throw Error("Invalid hosts.json");
-  const entries = Object.entries({ local: homedir(), ...config });
+  return config as Record<string, unknown>;
+}
+export async function discover(previous: Target[] = []) {
+  const entries = Object.entries({ local: homedir(), ...(await readHosts()) });
   const results = await Promise.allSettled(
     entries.map(async ([name, cwd]) => {
       const host = name === "local" ? "" : name;
@@ -60,6 +63,16 @@ export async function targets() {
   const found = results.flatMap((r) =>
     r.status === "fulfilled" ? r.value : [],
   );
+  // A total outage is not a successful empty refresh. Never revive removed or moved destinations.
+  if (found.length) return { rows: found, available: true };
+  const configured = new Map(entries);
+  return {
+    rows: previous.filter((t) => configured.get(t.host || "local") === t.cwd),
+    available: false,
+  };
+}
+export async function targets() {
+  const { rows: found } = await discover();
   if (!found.length)
     throw Error(
       "No accessible Hermes profiles. Check hermes profile list and hosts.json.",

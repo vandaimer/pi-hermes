@@ -29,9 +29,10 @@ import {
   setPromptCache,
 } from "@earendil-works/pi-roam/v1/server/providers";
 import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
-import { Hermes, ID } from "./contract.ts";
+import { probe, changeHost, savedHosts } from "./connections.ts";
+import { Hermes, ID, Connections } from "./contract.ts";
 import { hermes } from "./plugin.ts";
-import { targets, type Target } from "./profiles.ts";
+import { discover, type Target } from "./profiles.ts";
 const Cache = hermes.thingValue(Hermes, "prompt-cache", {
   version: 1,
   schema: PromptCache,
@@ -61,10 +62,21 @@ export default defineFacet((host, self) => {
   host.serve(Catalog, (_, o) => {
     const infos = o.writable(current.map(definition).map(modelInfo));
     const at = o.writable<ModelsRefreshedAt>({ kind: "never" });
+    let revision = 0;
     async function refresh() {
-      current = await targets();
+      const requested = ++revision;
+      const next = await discover(current).catch(() => ({
+        rows: [] as Target[],
+        available: false,
+      }));
+      if (requested !== revision) return null;
+      current = next.rows;
       infos.set(current.map(definition).map(modelInfo));
-      at.set({ kind: "refreshed", at: epochNow() });
+      at.set(
+        next.available
+          ? { kind: "refreshed", at: epochNow() }
+          : { kind: "never" },
+      );
       return null;
     }
     o.onLive(async (ctx) => {
@@ -93,6 +105,70 @@ export default defineFacet((host, self) => {
       at: o.derive([at], ([v]) => v),
       refresh,
     };
+  });
+  thingServer(host, Connections, {
+    implement: ({ self: o }) => {
+      const catalog = o.get(Catalog, {});
+      const hosts = o.writable<{ host: string; cwd: string }[]>([]);
+      let syncRevision = 0;
+      const sync = async () => {
+        const requested = ++syncRevision;
+        const rows = await savedHosts();
+        if (requested === syncRevision) hosts.set(rows);
+      };
+      const write = async (
+        input: { host: string; cwd: string },
+        remove: boolean,
+        previous = "",
+      ) => {
+        try {
+          await changeHost(input, remove, previous);
+        } catch (e) {
+          await sync().catch(() => {});
+          throw invalid(
+            "args",
+            e instanceof Error && e.message.startsWith("Host changed")
+              ? e.message
+              : "Could not update hosts.json. Check the file and permissions.",
+          );
+        }
+        await sync();
+      };
+      o.onLive(async (ctx) => {
+        await sync().catch(() => {});
+        await untilAborted(ctx);
+      });
+      const check = async (input: { host: string; cwd: string }) => {
+        try {
+          return await probe(input);
+        } catch (e) {
+          throw invalid(
+            "args",
+            e instanceof Error ? e.message : "Connection failed.",
+          );
+        }
+      };
+      return {
+        hosts: () => o.derive([hosts], ([v]) => v),
+        test: check,
+        save: async (input, ctx) => {
+          if (!input.host) throw invalid("args", "Enter an SSH host.");
+          const result = await check(input);
+          await write(
+            { host: input.host, cwd: result.cwd },
+            false,
+            input.previous,
+          );
+          await catalog.refresh({}, ctx);
+          return result;
+        },
+        remove: async (input, ctx) => {
+          await write(input, true);
+          await catalog.refresh({}, ctx);
+          return null;
+        },
+      };
+    },
   });
   thingServer(host, Hermes, {
     policy: { restrict: {} },
