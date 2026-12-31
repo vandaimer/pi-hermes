@@ -198,7 +198,7 @@ export function open(
     params: {
       protocolVersion: 1,
       clientCapabilities: {},
-      clientInfo: { name: "pi-hermes", version: "0.2.0" },
+      clientInfo: { name: "pi-hermes", version: "0.2.1" },
     },
   });
   function answer(optionId: string) {
