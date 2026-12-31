@@ -29,7 +29,8 @@ import {
   setPromptCache,
 } from "@earendil-works/pi-roam/v1/server/providers";
 import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
-import { Hermes, ID } from "./contract.ts";
+import { probe, changeHost, savedHosts } from "./connections.ts";
+import { Hermes, ID, Connections } from "./contract.ts";
 import { hermes } from "./plugin.ts";
 import { targets, type Target } from "./profiles.ts";
 const Cache = hermes.thingValue(Hermes, "prompt-cache", {
@@ -61,8 +62,12 @@ export default defineFacet((host, self) => {
   host.serve(Catalog, (_, o) => {
     const infos = o.writable(current.map(definition).map(modelInfo));
     const at = o.writable<ModelsRefreshedAt>({ kind: "never" });
+    let revision = 0;
     async function refresh() {
-      current = await targets();
+      const requested = ++revision;
+      const next = await targets(true);
+      if (requested !== revision) return null;
+      current = next;
       infos.set(current.map(definition).map(modelInfo));
       at.set({ kind: "refreshed", at: epochNow() });
       return null;
@@ -93,6 +98,45 @@ export default defineFacet((host, self) => {
       at: o.derive([at], ([v]) => v),
       refresh,
     };
+  });
+  thingServer(host, Connections, {
+    implement: ({ self: o }) => {
+      const catalog = o.get(Catalog, {});
+      const hosts = o.writable<{ host: string; cwd: string }[]>([]);
+      const sync = async () => hosts.set(await savedHosts());
+      o.onLive(async (ctx) => {
+        await sync().catch(() => {});
+        await untilAborted(ctx);
+      });
+      const check = async (input: { host: string; cwd: string }) => {
+        try {
+          return await probe(input);
+        } catch (e) {
+          throw invalid(
+            "args",
+            e instanceof Error ? e.message : "Connection failed.",
+          );
+        }
+      };
+      return {
+        hosts: () => o.derive([hosts], ([v]) => v),
+        test: check,
+        save: async (input, ctx) => {
+          if (!input.host) throw invalid("args", "Enter an SSH host.");
+          const result = await check(input);
+          await changeHost({ host: input.host, cwd: result.cwd });
+          await sync();
+          await catalog.refresh({}, ctx);
+          return result;
+        },
+        remove: async (input, ctx) => {
+          await changeHost(input, true);
+          await sync();
+          await catalog.refresh({}, ctx);
+          return null;
+        },
+      };
+    },
   });
   thingServer(host, Hermes, {
     policy: { restrict: {} },
