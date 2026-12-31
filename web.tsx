@@ -38,6 +38,7 @@ function ConnectionSettings({
   const edit = held.can.edit;
   const [host, setHost] = useState("");
   const [cwd, setCwd] = useState("");
+  const [original, setOriginal] = useState({ host: "", cwd: "" });
   const [status, setStatus] = useState("");
   const [verified, setVerified] = useState(false);
   const [busy, setBusy] = useState("");
@@ -57,7 +58,12 @@ function ConnectionSettings({
         ? { host: "", cwd: "" }
         : { host: name, cwd: cwd.trim() };
     const result = await action.run((ctx) =>
-      mode === "save" ? edit.save(target, ctx) : edit.test(target, ctx),
+      mode === "save"
+        ? edit.save(
+            { ...target, previous: original.host === name ? original.cwd : "" },
+            ctx,
+          )
+        : edit.test(target, ctx),
     );
     setBusy("");
     if (result.kind === "done") {
@@ -67,6 +73,7 @@ function ConnectionSettings({
         `${mode === "save" ? "Saved" : "Check passed"} · ${target.host || "This device"} · ${check.cwd} · ACP checked: ${check.profile} · Profiles: ${check.profiles.join(", ")}`,
       );
       if (mode === "save") {
+        setOriginal({ host: "", cwd: "" });
         setHost("");
         setCwd("");
       }
@@ -113,6 +120,7 @@ function ConnectionSettings({
                       disabled={action.pending}
                       onClick={() => {
                         reset();
+                        setOriginal(item);
                         setHost(item.host);
                         setCwd(item.cwd);
                       }}
@@ -130,6 +138,8 @@ function ConnectionSettings({
                       act="Remove"
                       onConfirm={async (ctx) => {
                         await edit.remove(item, ctx);
+                        if (item.host !== name) return;
+                        setOriginal({ host: "", cwd: "" });
                         reset();
                         setHost("");
                         setCwd("");
@@ -141,6 +151,11 @@ function ConnectionSettings({
             ))}
           </RowList>
         </>
+      )}
+      {exists && original.host !== name && (
+        <RowNote>
+          Select Edit beside the saved host to change its folder.
+        </RowNote>
       )}
       <RowHeading>{exists ? "Edit SSH host" : "Add SSH host"}</RowHeading>
       <RowNote>
@@ -155,6 +170,7 @@ function ConnectionSettings({
           onChange={(v) => {
             if (!action.pending) {
               reset();
+              setOriginal({ host: "", cwd: "" });
               setHost(v);
             }
           }}
@@ -181,7 +197,9 @@ function ConnectionSettings({
           Test connection
         </Button>
         <Button
-          disabled={!verified || action.pending}
+          disabled={
+            !verified || action.pending || (exists && original.host !== name)
+          }
           pending={busy === "save"}
           onClick={() => void run("save")}
         >

@@ -32,7 +32,7 @@ export async function readHosts() {
     throw Error("Invalid hosts.json");
   return config as Record<string, unknown>;
 }
-export async function targets(allowEmpty = false) {
+export async function discover(previous: Target[] = []) {
   const entries = Object.entries({ local: homedir(), ...(await readHosts()) });
   const results = await Promise.allSettled(
     entries.map(async ([name, cwd]) => {
@@ -63,7 +63,17 @@ export async function targets(allowEmpty = false) {
   const found = results.flatMap((r) =>
     r.status === "fulfilled" ? r.value : [],
   );
-  if (!found.length && !allowEmpty)
+  // A total outage is not a successful empty refresh. Never revive removed or moved destinations.
+  if (found.length) return { rows: found, available: true };
+  const configured = new Map(entries);
+  return {
+    rows: previous.filter((t) => configured.get(t.host || "local") === t.cwd),
+    available: false,
+  };
+}
+export async function targets() {
+  const { rows: found } = await discover();
+  if (!found.length)
     throw Error(
       "No accessible Hermes profiles. Check hermes profile list and hosts.json.",
     );

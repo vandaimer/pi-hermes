@@ -20,7 +20,8 @@ export const labels = hermes.messages({
     edit: "Manage Hermes connections",
   },
 });
-const Host = obj({ host: str({ max: 255 }), cwd: str({ max: 2048 }) });
+const fields = { host: str({ max: 255 }), cwd: str({ max: 2048 }) };
+const Host = obj(fields);
 const Checked = obj({ cwd: str(), profiles: arr(str()), profile: str() });
 export const Connections = hermes.thing("connections", {
   version: 1,
@@ -29,7 +30,7 @@ export const Connections = hermes.thing("connections", {
   state: { hosts: arr(Host) },
   methods: {
     test: method(Host, Checked),
-    save: method(Host, Checked),
+    save: method(obj({ ...fields, previous: str({ max: 2048 }) }), Checked),
     remove: method(Host),
   },
   ticks: {

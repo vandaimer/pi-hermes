@@ -32,7 +32,7 @@ import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { probe, changeHost, savedHosts } from "./connections.ts";
 import { Hermes, ID, Connections } from "./contract.ts";
 import { hermes } from "./plugin.ts";
-import { targets, type Target } from "./profiles.ts";
+import { discover, type Target } from "./profiles.ts";
 const Cache = hermes.thingValue(Hermes, "prompt-cache", {
   version: 1,
   schema: PromptCache,
@@ -65,11 +65,18 @@ export default defineFacet((host, self) => {
     let revision = 0;
     async function refresh() {
       const requested = ++revision;
-      const next = await targets(true);
+      const next = await discover(current).catch(() => ({
+        rows: [] as Target[],
+        available: false,
+      }));
       if (requested !== revision) return null;
-      current = next;
+      current = next.rows;
       infos.set(current.map(definition).map(modelInfo));
-      at.set({ kind: "refreshed", at: epochNow() });
+      at.set(
+        next.available
+          ? { kind: "refreshed", at: epochNow() }
+          : { kind: "never" },
+      );
       return null;
     }
     o.onLive(async (ctx) => {
@@ -103,7 +110,30 @@ export default defineFacet((host, self) => {
     implement: ({ self: o }) => {
       const catalog = o.get(Catalog, {});
       const hosts = o.writable<{ host: string; cwd: string }[]>([]);
-      const sync = async () => hosts.set(await savedHosts());
+      let syncRevision = 0;
+      const sync = async () => {
+        const requested = ++syncRevision;
+        const rows = await savedHosts();
+        if (requested === syncRevision) hosts.set(rows);
+      };
+      const write = async (
+        input: { host: string; cwd: string },
+        remove: boolean,
+        previous = "",
+      ) => {
+        try {
+          await changeHost(input, remove, previous);
+        } catch (e) {
+          await sync().catch(() => {});
+          throw invalid(
+            "args",
+            e instanceof Error && e.message.startsWith("Host changed")
+              ? e.message
+              : "Could not update hosts.json. Check the file and permissions.",
+          );
+        }
+        await sync();
+      };
       o.onLive(async (ctx) => {
         await sync().catch(() => {});
         await untilAborted(ctx);
@@ -124,14 +154,16 @@ export default defineFacet((host, self) => {
         save: async (input, ctx) => {
           if (!input.host) throw invalid("args", "Enter an SSH host.");
           const result = await check(input);
-          await changeHost({ host: input.host, cwd: result.cwd });
-          await sync();
+          await write(
+            { host: input.host, cwd: result.cwd },
+            false,
+            input.previous,
+          );
           await catalog.refresh({}, ctx);
           return result;
         },
         remove: async (input, ctx) => {
-          await changeHost(input, true);
-          await sync();
+          await write(input, true);
           await catalog.refresh({}, ctx);
           return null;
         },

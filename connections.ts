@@ -69,11 +69,12 @@ export async function probe({ host, cwd }: Destination) {
   }
   const dir = cwd ? "'" + cwd.replaceAll("'", "'\\''") + "'" : '"$HOME"';
   const output = await run(
-    `cd ${dir} || exit 72; printf 'PI_DIR:'; pwd -P; exec hermes profile list`,
+    `cd ${dir} || exit 72; printf 'PI_DIR:'; pwd -P || exit 72; printf '\\000'; exec hermes profile list`,
   );
-  const match = /^PI_DIR:(\/[^\r\n]*)\r?\n/m.exec(output);
+  const match = /^PI_DIR:(\/[^\x00]*)\n\x00/m.exec(output);
   if (!match || match[1].length > 2048)
     throw Error("Could not determine the working directory.");
+  validate(host, match[1]);
   const profiles = parse(
     output.slice(match.index + match[0].length),
     host,
@@ -90,7 +91,11 @@ export async function probe({ host, cwd }: Destination) {
 }
 // Serialize read-modify-write operations, preserving other hosts and the local override.
 let writing = Promise.resolve();
-export function changeHost({ host, cwd }: Destination, remove = false) {
+export function changeHost(
+  { host, cwd }: Destination,
+  remove = false,
+  previous = "",
+) {
   const job = writing.then(async () => {
     if (!host) throw Error("Enter an SSH host.");
     validate(host, cwd);
@@ -101,6 +106,9 @@ export function changeHost({ host, cwd }: Destination, remove = false) {
       delete config[host];
     } else {
       if (!cwd) throw Error("Missing directory.");
+      const existing = Object.hasOwn(config, host) ? config[host] : undefined;
+      if (existing !== (previous || undefined))
+        throw Error("Host changed. Reload before saving it.");
       config[host] = cwd;
     }
     const root = homedir() + "/.local/share/pi-hermes";
