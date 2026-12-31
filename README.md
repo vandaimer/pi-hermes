@@ -41,7 +41,6 @@ For a first project task, try: *“Read the README in this folder and explain ho
 | Text conversations | Streaming responses, slash commands and best-effort cancellation. |
 | Continuity | Separate Hermes session per conversation, profile, host and directory. Attempts to reconnect after inactivity. |
 | Permissions | One-time approvals and denials in chat. Tool titles appear as text. |
-| Pi Threads (optional) | A new linked thread can quote its source on the first turn. Independent threads start without parent text. No parent history search. |
 | SSH (experimental) | Remote profiles and working directories. Simulated transport tests only; no live VPS validation. |
 | Images and files | **Not supported.** Send plain text only. |
 | Native Pi tools and billing | Not passed through. Pi's cost counter does not include Hermes charges. |
@@ -52,7 +51,8 @@ For a first project task, try: *“Read the README in this folder and explain ho
 
 `pi-hermes` registers a global model provider. It connects to `hermes -p PROFILE acp` using the Agent Client Protocol (ACP). **Hermes chooses the model and manages memory, skills, tools and policies.** The plugin doesn't replace Pi Roam's internal harness.
 
-- **Context:** The plugin sends the new text, not Pi's full history, system prompt or tool definitions. The linked-thread exception above also applies over SSH. Slash commands are sent unchanged.
+- **Context:** The plugin sends your new message, not Pi Roam’s full chat history, system prompt or tool definitions. Slash commands are sent unchanged.
+- **Side conversations:** If you start a side conversation from a specific message, Hermes may receive a quote of that message with your first request. If you start one independently, no text from the original chat is included. In either case, Hermes can’t search the original chat through this plugin.
 - **Working directory:** Local sessions use the main conversation's folder on **This device**, including temporary projectless folders. The fallback is the server account's home or the `local` entry in `hosts.json`. Remote profiles always use the configured remote path.
 - **Reconnection:** After 30 idle minutes the transport closes. The next message attempts `session/load`. The plugin stores session IDs, not chat text, under `~/.local/share/pi-hermes/sessions/`. Pi and Hermes maintain their own histories.
 
@@ -109,7 +109,7 @@ Allow up to five minutes for discovery. Select **Hermes · hermes-lab · default
 
 ## Security and limits
 
-Use trusted profiles on a personal Pi. The owner sender check is **not a sandbox**. Tools run with the destination account's permissions. Remote prompts and quoted thread sources leave the Pi server. Only connect to machines you trust.
+Use trusted profiles on a personal Pi. The owner sender check is **not a sandbox**. Tools run with the destination account's permissions. When you use SSH, your messages and any quoted text are sent to the remote machine. Only connect to machines you trust.
 
 Read each approval request before replying with exactly `approve CODE` or `deny CODE`. Requests expire after five minutes. Stopping a turn requests cancellation but may not stop work already started on the destination.
 
@@ -128,7 +128,7 @@ The provider accepts one turn per session, up to 12 concurrent sessions per prov
 
 ## Roadmap
 
-Ideas, not commitments: image input with compatible profiles, explicit local and remote file references, structured thread metadata, and end-to-end testing against a real SSH destination and the Pi Roam UI. Hermes internals remain outside this project's scope.
+Ideas, not commitments: image input with compatible profiles, explicit local and remote file references, more reliable context sharing for side conversations, and end-to-end testing against a real SSH destination and the Pi Roam UI. Hermes internals remain outside this project's scope.
 
 ## Development
 
