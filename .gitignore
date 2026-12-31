@@ -1,0 +1,6 @@
+node_modules/
+.env
+.env.*
+hosts.json
+sessions/
+*.log
