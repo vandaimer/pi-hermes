@@ -272,8 +272,8 @@ export function createProvider(
     });
   const provider: Provider = {
     id: "hermes",
-    name: "Hermes",
-    auth: { apiKey: { name: "Hermes", resolve: async () => undefined } },
+    name: "pi-hermes",
+    auth: { apiKey: { name: "pi-hermes", resolve: async () => undefined } },
     getModels: () => [],
     stream,
     streamSimple: stream,

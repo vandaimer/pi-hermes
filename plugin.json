@@ -1,7 +1,7 @@
 {
   "name": "hermes.acp",
   "version": "0.2.1",
-  "title": "Hermes",
+  "title": "pi-hermes",
   "description": "Local and SSH Hermes ACP profiles in the Pi Roam model picker.",
   "icon": "terminal",
   "requires": [

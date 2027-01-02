@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="448" viewBox="0 0 1280 448" role="img" aria-labelledby="title">
-<title id="title">Hermes for Pi Roam — choose a Hermes profile in your model picker. Illustrative preview.</title>
+<title id="title">pi-hermes for Pi Roam — choose a Hermes profile in your model picker. Illustrative preview.</title>
 <defs>
   <linearGradient id="bg" x2="1" y2=".5"><stop stop-color="#101328"/><stop offset="1" stop-color="#242051"/></linearGradient>
   <linearGradient id="ink"><stop stop-color="#60dfce"/><stop offset="1" stop-color="#b5a3ff"/></linearGradient>
@@ -10,8 +10,8 @@
 <g fill="none" stroke="url(#ink)" opacity=".32" stroke-width="2"><path d="M500 448Q610 -50 1280 58"/><path d="M560 448Q660 0 1280 98"/><path d="M620 448Q680 40 1280 138"/></g>
 <g font-family="Liberation Sans,Arial,sans-serif">
   <g transform="translate(68 68)" fill="url(#ink)"><path d="M0 0H66L52 13H14ZM12 20H45L31 33H25Z"/></g>
-  <text x="151" y="94" font-size="21" font-weight="bold" letter-spacing="4" fill="#abeee5">PI-HERMES</text>
-  <text x="63" y="198" font-size="80" font-weight="bold" letter-spacing="-3" fill="#ffffff">Hermes</text>
+  <text x="151" y="94" font-size="21" font-weight="bold" letter-spacing="4" fill="#abeee5">ACP PLUGIN</text>
+  <text x="63" y="198" font-size="80" font-weight="bold" letter-spacing="-3" fill="#ffffff">pi-hermes</text>
   <text x="63" y="284" font-size="80" font-weight="bold" letter-spacing="-3" fill="url(#ink)">for Pi Roam</text>
   <text x="68" y="358" font-size="27" fill="#d5d9f4">Your profiles, right in the model picker.</text>
   <g transform="translate(684 61)">
@@ -21,7 +21,7 @@
     <rect x="20" y="59" width="492" height="60" rx="11" fill="#1d2541"/><circle cx="51" cy="86" r="9" fill="none" stroke="#bbc4e8" stroke-width="3"/><path d="M58 93l7 7" stroke="#bbc4e8" stroke-width="3"/>
     <text x="84" y="97" fill="#f2f1ff" font-size="23">hermes</text>
     <rect x="20" y="137" width="492" height="72" rx="11" fill="#173638" stroke="#59cdbc"/>
-    <g fill="#86e6d4" font-size="23" font-weight="bold"><text x="46" y="181">Hermes · Local · default</text><path d="M459 172l8 8 16-18" fill="none" stroke="#86e6d4" stroke-width="4" stroke-linecap="round"/></g>
-    <text x="46" y="259" font-size="23" fill="#c7cbea">Hermes · Local · coding</text>
+    <g fill="#86e6d4" font-size="23" font-weight="bold"><text x="46" y="181">pi-hermes · Local · default</text><path d="M459 172l8 8 16-18" fill="none" stroke="#86e6d4" stroke-width="4" stroke-linecap="round"/></g>
+    <text x="46" y="259" font-size="23" fill="#c7cbea">pi-hermes · Local · coding</text>
   </g>
 </g></svg>

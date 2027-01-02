@@ -81,7 +81,7 @@ function ConnectionSettings({
   }
   if (!edit || readOnly)
     return (
-      <RowNote>Only administrators can manage Hermes connections.</RowNote>
+      <RowNote>Only administrators can manage pi-hermes connections.</RowNote>
     );
   return (
     <Stack align="stretch" gap="small">

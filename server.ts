@@ -46,7 +46,7 @@ const Catalog = hermes.local("catalog", {
 function definition({ id, host, profile }: Target) {
   return {
     id: id as ModelId,
-    name: `Hermes · ${host || "Local"} · ${profile}`,
+    name: `pi-hermes · ${host || "Local"} · ${profile}`,
     provider: ID,
     api: "hermes-acp",
     baseUrl: "acp://hermes",
@@ -179,7 +179,7 @@ export default defineFacet((host, self) => {
       return {
         info: constant({
           providerType: ID,
-          providerName: "Hermes",
+          providerName: "pi-hermes",
           method: "api_key" as const,
           status: "signedIn" as const,
           catalog: { kind: "listed" as const },
@@ -227,7 +227,7 @@ export default defineFacet((host, self) => {
           workspace,
           by: { kind: "plugin", plugin: hermes.name },
           key: "models",
-          name: "Hermes",
+          name: "pi-hermes",
           input: {},
         },
         ctx,
